@@ -14,3 +14,7 @@
 - First release: standard 3x3 board; local PvP and PvE against AI with easy and unbeatable Minimax difficulty. Defer online play, larger boards/Gomoku, sound, and custom themes.
 - Keep game rules and AI independent from UI, and test with Python's standard-library `unittest` when pytest is unavailable.
 - Write behavior tests first and follow RED-GREEN-REFACTOR. Check the available Python/UI/test environment before choosing dependencies.
+
+## Project status
+- GitHub repository `rlaehdud777/tic-tac-toe` is public and initialized on `main`/`develop`.
+- The active implementation branch is `feature/tic-tac-toe-core`; use its dedicated worktree under `.worktrees/` and target `develop` with a PR.
