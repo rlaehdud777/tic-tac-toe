@@ -1,4 +1,4 @@
-from itertools import count
+import random
 from typing import Optional
 
 
@@ -79,7 +79,6 @@ class Game:
         return None
 
 
-
 def minimax_move(board: list[Optional[str]], ai_player: str = "O") -> Optional[int]:
     """Find a forced win or draw with perfect play, choosing deterministically."""
     if ai_player not in PLAYERS:
@@ -125,8 +124,27 @@ def easy_move(board: list[Optional[str]], rng=None) -> Optional[int]:
     moves = [index for index, cell in enumerate(board) if cell is None]
     if not moves:
         return None
-    chooser = rng or __import__("random")
+    chooser = rng or random
     return chooser.choice(moves)
 
 
-__all__ = ["Game", "WIN_LINES", "PLAYERS", "minimax_move", "easy_move"]
+def medium_move(board: list[Optional[str]], ai_player: str = "O", rng=None) -> Optional[int]:
+    """Take a win or block an immediate loss; otherwise pick a random move."""
+    if ai_player not in PLAYERS:
+        raise ValueError("ai_player must be X or O")
+    moves = [index for index, cell in enumerate(board) if cell is None]
+    if not moves:
+        return None
+    opponent = "O" if ai_player == "X" else "X"
+    for player in (ai_player, opponent):
+        for move in moves:
+            board[move] = player
+            wins = Game.winner_for(board) == player
+            board[move] = None
+            if wins:
+                return move
+    chooser = rng or random
+    return chooser.choice(moves)
+
+
+__all__ = ["Game", "WIN_LINES", "PLAYERS", "minimax_move", "easy_move", "medium_move"]

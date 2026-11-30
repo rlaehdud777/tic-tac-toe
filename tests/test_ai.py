@@ -2,7 +2,7 @@ import itertools
 import random
 import unittest
 
-from tic_tac_toe.game import Game, easy_move, minimax_move
+from tic_tac_toe.game import Game, easy_move, medium_move, minimax_move
 
 
 class AiTests(unittest.TestCase):
@@ -13,6 +13,20 @@ class AiTests(unittest.TestCase):
 
     def test_easy_ai_returns_none_when_board_is_full(self):
         self.assertIsNone(easy_move(["X", "O", "X", "X", "O", "O", "O", "X", "X"]))
+
+    def test_medium_ai_takes_a_winning_move(self):
+        board = ["O", "O", None, "X", "X", None, None, None, None]
+        self.assertEqual(medium_move(board, "O", random.Random(1)), 2)
+
+    def test_medium_ai_blocks_an_immediate_opponent_win(self):
+        board = ["X", "X", None, "O", None, None, None, None, None]
+        self.assertEqual(medium_move(board, "O", random.Random(1)), 2)
+
+    def test_medium_ai_always_returns_a_legal_move(self):
+        board = ["X", None, None, None, "O", None, None, None, None]
+        before = list(board)
+        self.assertIn(medium_move(board, "X", random.Random(5)), [i for i, cell in enumerate(board) if cell is None])
+        self.assertEqual(board, before)
 
     def test_minimax_takes_immediate_win(self):
         board = ["O", "O", None, "X", "X", None, None, None, None]

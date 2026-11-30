@@ -2,7 +2,7 @@ import random
 import tkinter as tk
 from typing import Optional
 
-from tic_tac_toe.game import Game, easy_move, minimax_move
+from tic_tac_toe.game import Game, easy_move, medium_move, minimax_move
 
 
 class TicTacToeApp:
@@ -22,8 +22,8 @@ class TicTacToeApp:
         self.selected_index = 4
         self._ai_after_id: Optional[str] = None
 
-        self.mode_var = tk.StringVar(value="PvE")
-        self.ai_difficulty_var = tk.StringVar(value="Easy")
+        self.mode_var = tk.StringVar(value="AI 대전")
+        self.ai_difficulty_var = tk.StringVar(value="쉬움")
         self.first_player_var = tk.StringVar(value="X")
         self.status_var = tk.StringVar()
         self.score_var = tk.StringVar()
@@ -36,7 +36,7 @@ class TicTacToeApp:
         self._on_mode_change()
 
     def _build_ui(self):
-        self.root.title("Tic-tac-toe")
+        self.root.title("삼목")
         self.root.geometry("480x670")
         self.root.minsize(390, 560)
         self.root.configure(bg=self.BG)
@@ -46,27 +46,28 @@ class TicTacToeApp:
         header = tk.Frame(self.root, bg=self.BG)
         header.grid(row=0, column=0, sticky="ew", padx=22, pady=(18, 6))
         header.columnconfigure(0, weight=1)
-        tk.Label(header, text="Tic-tac-toe", bg=self.BG, fg=self.TEXT,
+        tk.Label(header, text="삼목", bg=self.BG, fg=self.TEXT,
                  font=("Segoe UI", 22, "bold")).grid(row=0, column=0, sticky="w")
-        self._make_button(header, "New game  (R)", self.new_game, accent=True).grid(row=0, column=1, sticky="e")
+        self._make_button(header, "새 게임 (R)", self.new_game, accent=True).grid(row=0, column=1, sticky="e")
 
         controls = tk.Frame(self.root, bg=self.BG)
         controls.grid(row=1, column=0, sticky="ew", padx=22, pady=8)
         controls.columnconfigure(1, weight=1)
-        self._label(controls, "Mode").grid(row=0, column=0, sticky="w", padx=(0, 8), pady=3)
-        self.mode_menu = tk.OptionMenu(controls, self.mode_var, "PvP", "PvE", command=self._on_mode_change)
+        self._label(controls, "게임 모드").grid(row=0, column=0, sticky="w", padx=(0, 8), pady=3)
+        self.mode_var.set("AI 대전")
+        self.mode_menu = tk.OptionMenu(controls, self.mode_var, "2인 대전", "AI 대전", command=self._on_mode_change)
         self._style_option(self.mode_menu)
         self.mode_menu.grid(row=0, column=1, sticky="ew", pady=3)
-        self._label(controls, "AI difficulty").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=3)
-        self.difficulty_menu = tk.OptionMenu(controls, self.ai_difficulty_var, "Easy", "Hard")
+        self._label(controls, "AI 난이도").grid(row=1, column=0, sticky="w", padx=(0, 8), pady=3)
+        self.difficulty_menu = tk.OptionMenu(controls, self.ai_difficulty_var, "쉬움", "보통", "어려움", command=self._on_difficulty_change)
         self._style_option(self.difficulty_menu)
         self.difficulty_menu.grid(row=1, column=1, sticky="ew", pady=3)
-        self._label(controls, "First player").grid(row=2, column=0, sticky="w", padx=(0, 8), pady=3)
+        self._label(controls, "선공").grid(row=2, column=0, sticky="w", padx=(0, 8), pady=3)
         self.first_menu = tk.OptionMenu(controls, self.first_player_var, "X", "O", command=self._on_first_player_change)
         self._style_option(self.first_menu)
         self.first_menu.grid(row=2, column=1, sticky="ew", pady=3)
 
-        board_frame = tk.Frame(self.root, bg=self.PANEL, highlightbackground=self.GRID_COLOR, highlightthickness=1)
+        board_frame = tk.Frame(self.root, bg=self.GRID_COLOR, highlightbackground=self.GRID_COLOR, highlightthickness=1)
         board_frame.grid(row=2, column=0, sticky="nsew", padx=22, pady=12)
         for column in range(3):
             board_frame.columnconfigure(column, weight=1, uniform="board")
@@ -78,7 +79,7 @@ class TicTacToeApp:
                              relief="flat", bd=0, font=("Segoe UI", 42, "bold"), cursor="hand2",
                              takefocus=True, highlightthickness=1, highlightbackground=self.GRID_COLOR,
                              highlightcolor=self.ACCENT)
-            cell.grid(row=index // 3, column=index % 3, sticky="nsew", padx=2, pady=2)
+            cell.grid(row=index // 3, column=index % 3, sticky="nsew", padx=1, pady=1)
             self.cells.append(cell)
 
         footer = tk.Frame(self.root, bg=self.BG)
@@ -90,8 +91,8 @@ class TicTacToeApp:
                  font=("Segoe UI", 11)).grid(row=1, column=0, sticky="w", pady=(3, 10))
         actions = tk.Frame(footer, bg=self.BG)
         actions.grid(row=2, column=0, sticky="ew")
-        self._make_button(actions, "Reset scores", self.reset_scores).pack(side="left")
-        tk.Label(actions, text="  Numpad 1–9 or arrows + Enter · R = New game",
+        self._make_button(actions, "전적 초기화", self.reset_scores).pack(side="left")
+        tk.Label(actions, text="숫자패드 1–9 또는 방향키 + Enter · R = 새 게임",
                  bg=self.BG, fg=self.MUTED, font=("Segoe UI", 9)).pack(side="right")
 
     def _label(self, parent, text):
@@ -128,11 +129,15 @@ class TicTacToeApp:
         self.root.bind("R", lambda _event: self.new_game())
 
     def _on_mode_change(self, _value=None):
-        self.difficulty_menu.configure(state="normal" if self.mode_var.get() == "PvE" else "disabled")
+        self.difficulty_menu.configure(state="normal" if self.mode_var.get() == "AI 대전" else "disabled")
         if not self._building_ui:
             self._reset_board()
 
     def _on_first_player_change(self, _value=None):
+        if not self._building_ui:
+            self._reset_board()
+
+    def _on_difficulty_change(self, _value=None):
         if not self._building_ui:
             self._reset_board()
 
@@ -153,7 +158,7 @@ class TicTacToeApp:
         self._render()
 
     def play_cell(self, index: int) -> bool:
-        if self.mode_var.get() == "PvE" and self.game.current_player != self.first_player_var.get():
+        if self.mode_var.get() == "AI 대전" and self.game.current_player != self.first_player_var.get():
             return False
         moved = self.game.make_move(index)
         if not moved:
@@ -165,12 +170,14 @@ class TicTacToeApp:
 
     def play_ai_turn(self):
         self._ai_after_id = None
-        if self.game.is_over or self.mode_var.get() != "PvE":
+        if self.game.is_over or self.mode_var.get() != "AI 대전":
             return
         if self.game.current_player == self.first_player_var.get():
             return
-        if self.ai_difficulty_var.get() == "Hard":
+        if self.ai_difficulty_var.get() == "어려움":
             move = minimax_move(self.game.board, self.game.current_player)
+        elif self.ai_difficulty_var.get() == "보통":
+            move = medium_move(self.game.board, self.game.current_player, random)
         else:
             move = easy_move(self.game.board)
         if move is not None and self.game.make_move(move):
@@ -179,7 +186,7 @@ class TicTacToeApp:
             self._schedule_ai_if_needed()
 
     def _schedule_ai_if_needed(self):
-        if (self.schedule_ai and not self.game.is_over and self.mode_var.get() == "PvE"
+        if (self.schedule_ai and not self.game.is_over and self.mode_var.get() == "AI 대전"
                 and self.game.current_player != self.first_player_var.get()):
             self._ai_after_id = self.root.after(220, self.play_ai_turn)
 
@@ -196,14 +203,14 @@ class TicTacToeApp:
                            bg=self.WIN_COLOR if self.game.winning_line and index in self.game.winning_line else self.PANEL,
                            state="disabled" if self.game.is_over or mark else "normal")
         if self.game.winner:
-            self.status_var.set(f"{self.game.winner} wins!")
+            self.status_var.set(f"{self.game.winner} 승리!")
         elif self.game.is_draw:
-            self.status_var.set("Draw!")
-        elif self.mode_var.get() == "PvE" and self.game.current_player != self.first_player_var.get():
-            self.status_var.set("Computer's turn")
+            self.status_var.set("무승부!")
+        elif self.mode_var.get() == "AI 대전" and self.game.current_player != self.first_player_var.get():
+            self.status_var.set("컴퓨터 차례")
         else:
-            self.status_var.set(f"{self.game.current_player}'s turn")
-        self.score_var.set(f"X wins  {self.scores['X']}     O wins  {self.scores['O']}     Draws  {self.scores['draws']}")
+            self.status_var.set(f"{self.game.current_player} 차례")
+        self.score_var.set(f"X 승  {self.scores['X']}     O 승  {self.scores['O']}     무승부  {self.scores['draws']}")
         for index, cell in enumerate(self.cells):
             cell.configure(relief="solid" if index == self.selected_index and not self.game.is_over else "flat")
 

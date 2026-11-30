@@ -1,34 +1,34 @@
-# Tic-tac-toe
+# 삼목 (Tic-tac-toe)
 
-A Windows 11-inspired 3×3 desktop game written in Python and Tkinter.
+Python/Tkinter 기반 3×3 삼목 데스크톱 게임입니다. Windows 11 스타일을 참고한 가벼운 UI와 로컬 대전을 제공합니다.
 
-## Features
+## 기능
 
-- **PvP:** two people take turns locally.
-- **PvE:** play as X or O against Easy (random legal move) or Hard (Minimax, cannot be beaten with perfect play).
-- Choose who moves first, start a new game without losing session scores, or reset the X/O/draw scoreboard.
-- Turn, win, and draw status; winning cells are highlighted.
-- Keyboard: numeric keys 1–9 (including keypad where available) play a cell; arrow keys move the selection; Enter plays the selected cell; R starts a new game.
+- **2인 대전:** 한 기기에서 번갈아 두는 로컬 대전.
+- **AI 대전:** 쉬움(무작위), 보통(즉시 승리·방어 후 무작위), 어려움(완벽한 Minimax).
+- X/O 선공 선택, 차례/승패/무승부 표시, 승리 칸 강조 및 가독성 있는 격자선.
+- 새 게임과 세션 전적(X 승, O 승, 무승부), 전적 초기화.
+- 키보드: 숫자패드 1–9로 칸 선택, 방향키로 선택 이동, Enter로 착수, R로 새 게임.
 
-Online multiplayer, larger boards/Gomoku, sound effects, and custom themes are not in this version.
+온라인 멀티플레이, 4×4/오목, 효과음, 테마 변경은 후속 범위입니다.
 
-## Requirements
+## 요구 사항
 
 - Windows 11
-- Python 3.10+ with Tkinter enabled
-- No third-party packages required
+- Tkinter가 포함된 Python 3.10 이상
+- 추가 패키지 불필요
 
-## Run
+## 실행
 
-From the repository root:
+저장소 루트에서 실행합니다.
 
 ```powershell
 python -m tic_tac_toe.app
 ```
 
-## Tests
+## 테스트
 
-Uses Python's standard-library `unittest`:
+Python 표준 라이브러리 `unittest`를 사용합니다.
 
 ```powershell
 python -m unittest discover -s tests -v
